@@ -148,7 +148,7 @@ def plot_amplitude_summary(
         color="#d62728",
         label="Demod 1",
         linewidth=1,
-        markersize=7,
+        markersize=4,
         markerfacecolor="none",
         markeredgewidth=2
     )
@@ -213,6 +213,15 @@ def plot_phase_summary(
         'o-',
         label="Phase 1"
     )
+
+    # phase_diff = (np.array(summary["phase_0"]) - np.array(summary["phase_1"]) + 180) % 360 - 180 # phase difference added //10NOV YZ
+
+    # plt.plot(
+    #     summary["angle"],
+    #     phase_diff,
+    #     's--',
+    #     label="Phase difference (0 - 1)"
+    # )
 
     plt.xlabel(
         "Measurement angle" #change number to angel //18AUG YZ
@@ -471,7 +480,7 @@ def plot_components_summary(
         color="#d62728",
         label="CL2 in-phase",
         linewidth=1,
-        markersize=7,
+        markersize=4,
         markerfacecolor="none",
         markeredgewidth=2
     )
@@ -483,7 +492,7 @@ def plot_components_summary(
         color="#d62728",
         label="CL2 quadrature",
         linewidth=1,
-        markersize=7,
+        markersize=4,
         markerfacecolor="none",
         markeredgewidth=2
     )
@@ -2248,45 +2257,5 @@ def plot_AD_RMMAG_est(
         "AD_RMMAG estimation plotted and saved:",
         save_path
     )
-
-def plot_comps2time(csvtemp, cal_file): # plot the components of the calibration file // 08OCT YZ
-    # csvtemp is temporary csv data, cal_file is the calibration file //08OCT YZ
-
-    plt.figure(figsize=(10, 6))
-
-    counts = len(csvtemp["x_0"])
-    final_time = csvtemp["time"].iloc[-1]
-
-    npytime= csvtemp["timestamp"].iloc[0]
-    
-    plt.plot(csvtemp["time"], csvtemp["x_0"], label="x_0")
-    plt.plot(csvtemp["time"], csvtemp["y_0"], label="y_0")
-    plt.plot(csvtemp["time"], csvtemp["x_1"], label="x_1")
-    plt.plot(csvtemp["time"], csvtemp["y_1"], label="y_1")
-
-
-    plt.title(f"{cal_file.stem}\n{npytime}\ncounts = {counts}\nfinal {final_time}")
-    plt.xlabel("Time")
-    plt.ylabel("Amplitude")
-    plt.legend()
-    plt.grid(True)
-    plt.tight_layout()
-
-    output_plot = cal_file.with_name(
-        cal_file.stem + "_comps2time.png"
-    )
-    
-    plt.savefig(output_plot, dpi=300)
-
-    # plt.show()
-
-    
-
-    plt.close()
-
-    print(f"Plot saved: {output_plot}")
-
-
-
 
 

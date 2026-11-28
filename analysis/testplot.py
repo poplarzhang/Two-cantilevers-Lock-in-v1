@@ -77,8 +77,8 @@ def ITD_sim(speed, distance):
     ax.plot(theta, itd, marker='o', markersize=3)
 
     ax.set_xlabel(r"Azimuth angle $\theta$ (°)", fontsize=12)
-    ax.set_ylabel("ITD (ms)", fontsize=12)
-    ax.set_title("ITD by Azimuth Angle", fontsize=14)
+    ax.set_ylabel(r"ITD ($\mu$s)", fontsize=12)
+    ax.set_title("Simulation of ITD by Azimuth", fontsize=14)
 
     ax.set_xlim(0, 355)
     ax.set_xticks(np.arange(0, 360, 45))
@@ -88,6 +88,39 @@ def ITD_sim(speed, distance):
     plt.tight_layout()
     plt.show()
 
+def plot_comps2time(csvtemp, cal_file): # plot the components of the calibration file // 08OCT YZ
+    # csvtemp is temporary csv data, cal_file is the calibration file //08OCT YZ
+
+    plt.figure(figsize=(10, 6))
+
+    counts = len(csvtemp["x_0"])
+    final_time = csvtemp["time"].iloc[-1]
+
+    npytime= csvtemp["timestamp"].iloc[0]
+    
+    plt.plot(csvtemp["time"], csvtemp["x_0"], label="x_0")
+    plt.plot(csvtemp["time"], csvtemp["y_0"], label="y_0")
+    plt.plot(csvtemp["time"], csvtemp["x_1"], label="x_1")
+    plt.plot(csvtemp["time"], csvtemp["y_1"], label="y_1")
+
+
+    plt.title(f"{cal_file.stem}\n{npytime}\ncounts = {counts}\nfinal {final_time}")
+    plt.xlabel("Time")
+    plt.ylabel("Amplitude")
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+
+    output_plot = cal_file.with_name(
+        cal_file.stem + "_comps2time.png"
+    )
+    
+    plt.savefig(output_plot, dpi=300)
+
+    # plt.show()
+    plt.close()
+
+    print(f"Plot saved: {output_plot}")
 
 def plot_directivity(
         calibration,
