@@ -22,7 +22,7 @@ def response_sim():
     fig, ax1 = plt.subplots(figsize=(10, 5.5))
     ax2 = ax1.twinx()
 
-    # C_D1: blue, left y-axis
+    # cantilever 1 blue, cantilever 2 red
     ax1.plot(
         theta_deg, CD1,
         color='blue', marker='o',
@@ -38,14 +38,15 @@ def response_sim():
         label=r'$C_{D2}$'
     )
 
-    # Axis settings
+    # Axis 
     ax1.set_xlim(0, 360)
     ax1.set_ylim(0, 1.05)
     ax2.set_ylim(0, 1.05)
 
     ax1.set_xticks(np.arange(0, 361, 30))
 
-    ax1.set_xlabel(r'Angle $\theta$ (degrees)')
+   
+    ax1.set_xlabel(r'Azimuth angle $\theta$ (°)')
     ax1.set_ylabel(r'$C_{D1}$', color='blue')
     ax2.set_ylabel(r'$C_{D2}$', color='red')
 
@@ -54,5 +55,167 @@ def response_sim():
 
     ax1.grid(True, alpha=0.3)
 
+    fig.suptitle(
+                f"Simulation of AMP Evolution by Azimuth",
+                fontsize = 14
+            )
     fig.tight_layout()
     plt.show()
+
+def ITD_sim(speed, distance):
+    
+    c=speed #sound speed
+    l=distance #distance between cantilevers
+
+    theta = np.arange(0, 360, 5)
+
+    itd = (l / c) * np.cos(np.deg2rad(45 + theta)) *1000000 #itd in microsecond
+  
+    # Plot
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    ax.plot(theta, itd, marker='o', markersize=3)
+
+    ax.set_xlabel(r"Azimuth angle $\theta$ (°)", fontsize=12)
+    ax.set_ylabel("ITD (ms)", fontsize=12)
+    ax.set_title("ITD by Azimuth Angle", fontsize=14)
+
+    ax.set_xlim(0, 355)
+    ax.set_xticks(np.arange(0, 360, 45))
+
+    ax.grid(True, linestyle='--', alpha=0.5)
+
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_directivity(
+        calibration,
+        save_path=None
+):
+    fig, ax = plt.subplots(
+        figsize=(7, 7),
+        subplot_kw={"projection": "polar"}
+    )
+
+    # read calibration 
+    angles_cal = np.asarray(calibration["angles"])
+
+    calib_timestamp = (
+        calibration["created"][5:16].replace("T", " - ")
+    )
+
+    # Construct complex responses
+    Z0 = (
+        np.asarray(calibration["x_0"])
+        + 1j * np.asarray(calibration["y_0"])
+    )
+
+    Z1 = (
+        np.asarray(calibration["x_1"])
+        + 1j * np.asarray(calibration["y_1"])
+    )
+
+    # calculate magnitudes and normalize 
+    mag0 = np.abs(Z0)
+    mag1 = np.abs(Z1)
+    mag0 = mag0/np.nanmax(mag0)
+    mag1 = mag1/np.nanmax(mag1)
+
+    # Convert angles from degrees to radians
+    theta = np.deg2rad(angles_cal)
+
+    # Sort data according to angles
+    sort_idx = np.argsort(angles_cal)
+
+    theta = theta[sort_idx]
+    mag0 = mag0[sort_idx]
+    mag1 = mag1[sort_idx]
+
+    angles_sorted = angles_cal[sort_idx]
+
+    # Close the curves for a full 360-degree sweep
+    if (
+        len(theta) > 1
+        and np.isclose(angles_sorted[0], 0)
+        and np.isclose(angles_sorted[-1], 355)
+    ):
+        theta = np.append(theta, theta[0] + 2 * np.pi)
+        mag0 = np.append(mag0, mag0[0])
+        mag1 = np.append(mag1, mag1[0])
+
+    # plot cantilevers
+    ax.plot(
+        theta,
+        mag0,
+        color="blue",
+        linewidth=1.2,
+        marker="o",
+        markersize=3,
+        label=r"Cantilever 1"
+    )
+
+    ax.plot(
+        theta,
+        mag1,
+        color="red",
+        linewidth=1.2,
+        marker="o",
+        markersize=3,
+        label=r"Cantilever 2"
+    )
+
+    # coordinate config
+    ax.set_theta_zero_location("N")
+    ax.set_theta_direction(-1)
+
+    ax.set_thetagrids(
+        np.arange(0, 360, 30),
+        fontsize=14 # fontsize enlarged YZ
+    )
+
+    ax.set_ylim(0, 1)
+
+    ax.set_yticks([0.25, 0.50, 0.75, 1.00])
+
+    ax.set_yticklabels(
+        ["0.25", "0.50","0.75", "1.00"],
+        fontsize=14
+    )
+
+    ax.set_rlabel_position(225)
+
+    # tile and legen
+    ax.set_title(
+        f"Polar Directivity - ({calib_timestamp})",
+        pad=22,
+        fontsize = 14
+    )
+
+    ax.grid(alpha=0.35)
+    
+    ax.legend(
+        loc="upper right",
+        bbox_to_anchor=(1.25, 1.12),
+        fontsize=14
+    )
+
+    plt.tight_layout()
+
+    # Save figure
+    if save_path is not None:
+        plt.savefig(
+            save_path,
+            dpi=300,
+            bbox_inches="tight"
+        )
+
+    plt.show()
+    plt.close()
+
+    print("Directivity plot completed and saved.")
+    print("Cantilever 1 |Z0| range:",
+          np.nanmin(mag0), np.nanmax(mag0))
+    print("Cantilever 2 |Z1| range:",
+          np.nanmin(mag1), np.nanmax(mag1))
+    print("=-=-=-=-=-=")

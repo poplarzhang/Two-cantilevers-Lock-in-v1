@@ -476,3 +476,30 @@ def npy_converter(npy_file): # convert npy file to csv file //05OCT YZ
     npy_con.to_csv(output_csv, index=False) #//skip saving action //09OCT YZ
 
     return npy_con # add the return to support other functions //08OCT YZ
+
+def LH_sum_files_loader(dest_folder):
+    folder = Path(dest_folder)
+    LH_sum_files = [
+        f for f in folder.glob("*LH_summary.csv")
+       
+    ]
+   
+    print(LH_sum_files) 
+    
+    LH_sum_data_list = []
+
+    for file in LH_sum_files:
+
+        df = pd.read_csv(file)
+
+        LH_sum_data = {
+            "angles": df["angle"].to_numpy(),
+            "created": df["created"].iloc[0],
+            "x_0": df["x_0"].to_numpy(),
+            "y_0": df["y_0"].to_numpy(),
+            "x_1": df["x_1"].to_numpy(),
+            "y_1": df["y_1"].to_numpy()
+        }
+
+        LH_sum_data_list.append(LH_sum_data)
+    return LH_sum_data_list
