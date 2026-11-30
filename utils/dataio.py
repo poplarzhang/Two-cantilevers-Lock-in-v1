@@ -503,3 +503,5 @@ def LH_sum_files_loader(dest_folder):
 
         LH_sum_data_list.append(LH_sum_data)
     return LH_sum_data_list
+
+def npzloader(dest_folder):

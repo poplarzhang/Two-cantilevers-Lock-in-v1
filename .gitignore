@@ -5,3 +5,9 @@ instrument/*.pyc
 .ipynb_checkpoints/
 __pycache__/
 utils/*.pyc
+~$VBA_SUM_CSV.xlsm
+summary-all.xlsx
+summary-LIA.xlsx
+VBA_SUM__LIA_CSV.xlsm
+VBA_SUM_CSV.xlsm
+

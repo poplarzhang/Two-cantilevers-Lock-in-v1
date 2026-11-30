@@ -9,14 +9,13 @@ def response_sim():
 
     kappa = 0.02
 
-    # First response: C_D1
-    CD1 = np.abs(np.cos(theta_rad))
-    CD1[np.isclose(np.cos(theta_rad), 0.0, atol=1e-12)] = kappa
+    #responses: VD1, VD2
+    VD1 = np.abs(np.cos(theta_rad))
+    VD1[np.isclose(np.cos(theta_rad), 0.0, atol=1e-12)] = kappa
 
-    # Second response: C_D2
     cos_90_minus_theta = np.cos(np.deg2rad(90 - theta_deg))
-    CD2 = np.abs(cos_90_minus_theta)
-    CD2[np.isclose(cos_90_minus_theta, 0.0, atol=1e-12)] = kappa
+    VD2 = np.abs(cos_90_minus_theta)
+    VD2[np.isclose(cos_90_minus_theta, 0.0, atol=1e-12)] = (kappa-0.01)
 
     # Plot
     fig, ax1 = plt.subplots(figsize=(10, 5.5))
@@ -24,18 +23,18 @@ def response_sim():
 
     # cantilever 1 blue, cantilever 2 red
     ax1.plot(
-        theta_deg, CD1,
+        theta_deg, VD1,
         color='blue', marker='o',
         markersize=3.5, linewidth=1.8,
-        label=r'$C_{D1}$'
+        label=r'$V_{D1}$',
     )
 
     # C_D2: red, right y-axis
     ax2.plot(
-        theta_deg, CD2,
+        theta_deg, VD2,
         color='red', marker='s',
         markersize=3.5, linewidth=1.8,
-        label=r'$C_{D2}$'
+        label=r'$V_{D2}$',
     )
 
     # Axis 
@@ -43,23 +42,26 @@ def response_sim():
     ax1.set_ylim(0, 1.05)
     ax2.set_ylim(0, 1.05)
 
-    ax1.set_xticks(np.arange(0, 361, 30))
+    ax1.set_xticks(np.arange(0, 361, 90)) # tick space = 90
 
    
-    ax1.set_xlabel(r'Azimuth angle $\theta$ (°)')
-    ax1.set_ylabel(r'$C_{D1}$', color='blue')
-    ax2.set_ylabel(r'$C_{D2}$', color='red')
-
-    ax1.tick_params(axis='y', labelcolor='blue')
-    ax2.tick_params(axis='y', labelcolor='red')
+    ax1.set_xlabel(r'Azimuth Angle $\theta$ (°)', fontsize = 18)
+    ax1.set_ylabel(r'$V_{D1}$', color='blue',fontsize = 18)
+    ax2.set_ylabel(r'$V_{D2}$', color='red', fontsize = 18)
+    # set axis label and size
+    ax1.tick_params(axis='x', labelsize = 18)
+    ax1.tick_params(axis='y', labelcolor='blue', labelsize = 18)
+    ax2.tick_params(axis='y', labelcolor='red', labelsize = 18)
 
     ax1.grid(True, alpha=0.3)
 
     fig.suptitle(
                 f"Simulation of AMP Evolution by Azimuth",
-                fontsize = 14
-            )
+                fontsize = 18
+    )
+    
     fig.tight_layout()
+
     plt.show()
 
 def ITD_sim(speed, distance):
@@ -88,7 +90,7 @@ def ITD_sim(speed, distance):
     plt.tight_layout()
     plt.show()
 
-def plot_comps2time(csvtemp, cal_file): # plot the components of the calibration file // 08OCT YZ
+def plot_comps2time_mV(csvtemp, cal_file): # plot the components of the calibration file // 08OCT YZ
     # csvtemp is temporary csv data, cal_file is the calibration file //08OCT YZ
 
     plt.figure(figsize=(10, 6))
@@ -98,16 +100,31 @@ def plot_comps2time(csvtemp, cal_file): # plot the components of the calibration
 
     npytime= csvtemp["timestamp"].iloc[0]
     
-    plt.plot(csvtemp["time"], csvtemp["x_0"], label="x_0")
-    plt.plot(csvtemp["time"], csvtemp["y_0"], label="y_0")
-    plt.plot(csvtemp["time"], csvtemp["x_1"], label="x_1")
-    plt.plot(csvtemp["time"], csvtemp["y_1"], label="y_1")
+    plt.plot(csvtemp["time"], csvtemp["x_0"]*1000, label="x_0") #all ploted in mV, raw data is in V
+    plt.plot(csvtemp["time"], csvtemp["y_0"]*1000, label="y_0")
+    plt.plot(csvtemp["time"], csvtemp["x_1"]*1000, label="x_1")
+    plt.plot(csvtemp["time"], csvtemp["y_1"]*1000, label="y_1")
 
 
-    plt.title(f"{cal_file.stem}\n{npytime}\ncounts = {counts}\nfinal {final_time}")
-    plt.xlabel("Time")
-    plt.ylabel("Amplitude")
-    plt.legend()
+    plt.title(f"{cal_file.stem}\n{npytime}\ncounts = {counts}--final {final_time}", fontsize = 16)
+
+    plt.xlabel("Time", fontsize = 16)
+
+    ax = plt.gca()
+    ax.xaxis.get_offset_text().set_fontsize(18)
+
+    plt.ylabel("Amplitude (mV)", fontsize = 18)
+    #optimize the range of Y axis into 6 segments
+    #y_min = min(np.min(csvtemp["x_0"]),np.min(csvtemp["y_0"]),np.min(csvtemp["x_1"]),np.min(csvtemp["y_1"])) * 1000*1.05
+    y_abs_max = max(np.max(np.abs(csvtemp["x_0"])), np.max(np.abs(csvtemp["y_0"])),
+                    np.max(np.abs(csvtemp["x_1"])),np.max(np.abs(csvtemp["y_1"]))) * 1000*1.05    
+    y_ticks = np.linspace(-y_abs_max, y_abs_max, 7)
+    plt.ylim(-y_abs_max, y_abs_max)
+
+    plt.yticks(y_ticks, fontsize=18)
+    plt.tick_params(axis="both", labelsize=18)
+    
+    plt.legend(fontsize = 18)
     plt.grid(True)
     plt.tight_layout()
 
@@ -121,6 +138,56 @@ def plot_comps2time(csvtemp, cal_file): # plot the components of the calibration
     plt.close()
 
     print(f"Plot saved: {output_plot}")
+
+
+def plot_comps2time_V(csvtemp, cal_file): # plot the components of the calibration file // 08OCT YZ
+    # csvtemp is temporary csv data, cal_file is the calibration file //08OCT YZ
+
+    plt.figure(figsize=(10, 6))
+
+    counts = len(csvtemp["x_0"])
+    final_time = csvtemp["time"].iloc[-1]
+
+    npytime= csvtemp["timestamp"].iloc[0]
+    
+    plt.plot(csvtemp["time"], csvtemp["x_0"], label="x_0") #all ploted in mV, raw data is in V
+    plt.plot(csvtemp["time"], csvtemp["y_0"], label="y_0")
+    plt.plot(csvtemp["time"], csvtemp["x_1"], label="x_1")
+    plt.plot(csvtemp["time"], csvtemp["y_1"], label="y_1")
+
+
+    plt.title(f"{cal_file.stem}\n{npytime}\ncounts = {counts}\nfinal {final_time}", fontsize = 14)
+
+    plt.xlabel("Time", fontsize = 14)
+
+    ax = plt.gca()
+    ax.xaxis.get_offset_text().set_fontsize(14)
+
+    plt.ylabel("Amplitude (V)", fontsize = 14)
+    #optimize the range of Y axis into 3 segments
+    y_min = min(np.min(csvtemp["x_0"]),np.min(csvtemp["y_0"]),np.min(csvtemp["x_1"]),np.min(csvtemp["y_1"]))
+    y_max = max(np.max(csvtemp["x_0"]),np.max(csvtemp["y_0"]),np.max(csvtemp["x_1"]),np.max(csvtemp["y_1"]))
+    y_ticks = np.linspace(y_min, y_max, 7)
+    plt.ylim(y_min, y_max)
+
+    plt.yticks(y_ticks, fontsize=14)
+    plt.tick_params(axis="both", labelsize=14)
+    
+    plt.legend(fontsize = 14)
+    plt.grid(True)
+    plt.tight_layout()
+
+    output_plot = cal_file.with_name(
+        cal_file.stem + "_comps2time_V.png"
+    )
+    
+    plt.savefig(output_plot, dpi=300)
+
+    # plt.show()
+    plt.close()
+
+    print(f"Plot saved: {output_plot}")
+
 
 def plot_directivity(
         calibration,
@@ -155,7 +222,7 @@ def plot_directivity(
     mag0 = mag0/np.nanmax(mag0)
     mag1 = mag1/np.nanmax(mag1)
 
-    # Convert angles from degrees to radians
+    # degrees in radians
     theta = np.deg2rad(angles_cal)
 
     # Sort data according to angles
@@ -204,7 +271,7 @@ def plot_directivity(
 
     ax.set_thetagrids(
         np.arange(0, 360, 30),
-        fontsize=14 # fontsize enlarged YZ
+        fontsize=16 # fontsize enlarged YZ
     )
 
     ax.set_ylim(0, 1)
@@ -222,15 +289,15 @@ def plot_directivity(
     ax.set_title(
         f"Polar Directivity - ({calib_timestamp})",
         pad=22,
-        fontsize = 14
+        fontsize = 16
     )
 
-    ax.grid(alpha=0.35)
+    ax.grid(alpha=1) # transparency control, 0 = fully transparent, 1 = none transparent
     
     ax.legend(
         loc="upper right",
         bbox_to_anchor=(1.25, 1.12),
-        fontsize=14
+        fontsize=16
     )
 
     plt.tight_layout()

@@ -643,7 +643,7 @@ def con_AUE( #convert a meansurement file of the angle under estimation to a dic
 
     return val_for_loc   
 
-def con_AUE_series(aue_filename): 
+def con_AUE_series(aue_filename): #50 groups generated, then 50 difference mean values are generated
     data = np.load(
             aue_filename,
             allow_pickle=True

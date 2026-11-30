@@ -2,6 +2,8 @@ import numpy as np
 
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.ticker import FormatStrFormatter # added to formate the tick lables YZ
+
 
 import os
 
@@ -110,29 +112,37 @@ def plot_amplitude_summary(
     )
 
 #demod0 - CL1 - left Y axis
+    ax1.set_xlim(0, 360)
+    ax1.set_xticks(np.arange(0, 361, 90))
+    ax1.tick_params(axis="x", labelsize=18)
 
     ax1.plot(
         summary["angle"],
         summary["r_0"],
         'o-',
-        color="#1f77b4",
-        label="Demod 0",
+        color="blue",
+        label="CL1",
         linewidth=1,
         markersize=4
     )
 
-    ax1.set_xlabel(
-        "Measurement angle"
+    ax1.set_xlabel(r"Calibrated Azimuth Angle $\theta$ (°)",
+        fontsize = 18)
+    
+    ax1.set_ylabel(
+        "CL1 Amplitude R (V)",
+        color="blue",
+        fontsize = 18
     )
 
-    ax1.set_ylabel(
-        "Demod 0 Amplitude R",
-        color="#1f77b4"
-    )
+    y1_min, y1_max = ax1.get_ylim()
+    ax1.set_yticks(np.linspace(y1_min, y1_max, 5))
+    ax1.yaxis.set_major_formatter(FormatStrFormatter('%.2f')) # 2 decimals only YZ
 
     ax1.tick_params(
         axis="y",
-        labelcolor="#1f77b4"
+        labelcolor="blue",
+        labelsize = 18
     )
 
     ax1.grid()
@@ -145,8 +155,8 @@ def plot_amplitude_summary(
         summary["angle"],
         summary["r_1"],
         'o-',
-        color="#d62728",
-        label="Demod 1",
+        color="red",
+        label="CL2",
         linewidth=1,
         markersize=4,
         markerfacecolor="none",
@@ -154,30 +164,38 @@ def plot_amplitude_summary(
     )
 
     ax2.set_ylabel(
-        "Demod 1 Amplitude R",
-        color="#d62728"
+        "CL2 Amplitude R (V)",
+        color="red",
+        fontsize = 18
     )
+    
+    y2_min, y2_max = ax2.get_ylim()
+    ax2.set_yticks(np.linspace(y2_min, y2_max, 5))
+    ax2.yaxis.set_major_formatter(FormatStrFormatter('%.2f')) # 2 decimals only YZ
+    
 
     ax2.tick_params(
         axis="y",
-        labelcolor="#d62728"
+        labelcolor="red",
+        labelsize = 18
     )
 
 #title
 
     ax1.set_title(
-        f'AMP evolution by {summary["created"][-1]}\n'
-        f'on {timestamp}'
+        f'AMP Evolution by {summary["created"][-1]}\n',
+        # f'on {timestamp}'
+        fontsize = 18
     )
 
-#legends handler
-
+    #legends handler
     lines1, labels1 = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
 
     ax1.legend(
         lines1 + lines2,
-        labels1 + labels2
+        labels1 + labels2,
+        fontsize = 16
     )
 
     if save_path is not None:
