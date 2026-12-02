@@ -505,3 +505,38 @@ def LH_sum_files_loader(dest_folder):
     return LH_sum_data_list
 
 def npzloader(dest_folder):
+   import numpy as np
+from pathlib import Path
+
+
+def npzloader(dest_folder):
+
+    dest_folder = Path(dest_folder)
+
+    npz_files = list(dest_folder.glob("*.npz"))
+
+    if len(npz_files) != 1:
+        raise ValueError(
+            f"Expected exactly one NPZ file, found {len(npz_files)}."
+        )
+
+    npz_file = npz_files[0]
+
+    # read file timestamp
+    npz_timestamp = datetime.fromtimestamp(npz_file.stat().st_mtime).strftime("%Y-%m-%d %H:%M:%S")
+    with np.load(npz_files[0]) as data:
+
+        frequency = data["frequency"].copy()
+
+        x_0 = data["x_0"].copy()
+        y_0 = data["y_0"].copy()
+
+        x_1 = data["x_1"].copy()
+        y_1 = data["y_1"].copy()
+    
+    
+    # read amplitudes
+    amplitude_0 = np.hypot(x_0, y_0)
+    amplitude_1 = np.hypot(x_1, y_1)
+
+    return frequency, amplitude_0, amplitude_1, npz_timestamp

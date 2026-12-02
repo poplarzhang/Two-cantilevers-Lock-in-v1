@@ -772,7 +772,8 @@ def plot_sweep(
         f"f = {fit_0['f0']:.2f} Hz\n"
         f"R = {RES_0:.4e}",
         xy=(fit_0["f0"], RES_0),
-        xytext=(5, 10),
+        xytext=(5, -5),
+        fontsize=14,
         textcoords="offset points"
     )
 
@@ -780,30 +781,29 @@ def plot_sweep(
         f"f = {fit_1['f0']:.2f} Hz\n"
         f"R = {RES_1:.4e}",
         xy=(fit_1["f0"], RES_1),
-        xytext=(5, 10),
+        xytext=(5, -5),
+        fontsize=14,
         textcoords="offset points"
     )
 
 # config labels on axises
 
     plt.xlabel(
-        "Frequency (Hz)"
-    )
+        "Frequency (Hz)", fontsize=14)
 
     plt.ylabel(
-        "Amplitude R"
-    )
+        "Amplitude R (V)", fontsize=14)
 
     if timestamp is not None:
 
         plt.title(
-            f"Sweep result ({timestamp})"
+            f"Sweep Result ({timestamp})", fontsize=14
         )
 
     else:
 
         plt.title(
-            "Sweep result"
+            "Sweep Result"
         )
 
     plt.grid()
