@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FormatStrFormatter # added to formate the tick lables YZ
+from matplotlib.ticker import MaxNLocator # added to control the tick number on the axis YZ
 
 
 import os
@@ -76,19 +77,28 @@ def plot_resonance_fit(
     )
 
     plt.xlabel(
-        "Frequency (Hz)"
+        "Frequency (Hz)",
+        fontsize=14
     )
 
     plt.ylabel(
-        "Amplitude R"
+        "Amplitude (V)",
+        fontsize=14
     )
 
     plt.title(
-        f"{title}\nQ = {Q:.1f}"
+        f"{title}\nQ = {Q:.1f}",
+        fontsize=14
     )
 
+    plt.tick_params(
+        axis="both",
+        which="major",
+        labelsize=14
+    )
     plt.grid()
-    plt.legend()
+    plt.legend(fontsize=14)
+
 
     if save_path is not None: #save to a given path from external calling for //15AUG YZ
         plt.savefig(
@@ -130,7 +140,7 @@ def plot_amplitude_summary(
         fontsize = 18)
     
     ax1.set_ylabel(
-        "CL1 Amplitude R (V)",
+        "CL1 Amplitude (V)",
         color="blue",
         fontsize = 18
     )
@@ -164,7 +174,7 @@ def plot_amplitude_summary(
     )
 
     ax2.set_ylabel(
-        "CL2 Amplitude R (V)",
+        "CL2 Amplitude (V)",
         color="red",
         fontsize = 18
     )
@@ -697,8 +707,7 @@ def plot_sweep(
 
         print()
         print(
-            "Top intersection(s) by amplitude:"
-        )
+            "Top intersection(s) by amplitude:")
 
         for f_cross, r_cross in top_intx:
 
@@ -711,16 +720,10 @@ def plot_sweep(
 
     if len(top_intx) > 0:
 
-        intx_freqs_top = [
-            x[0]
-            for x in top_intx
-        ]
+        intx_freqs_top = [x[0] for x in top_intx]
+        intx_amps_top = [x[1] for x in top_intx]
 
-        intx_amps_top = [
-            x[1]
-            for x in top_intx
-        ]
-
+        # 3 red marks on the curves
         plt.scatter(
             intx_freqs_top,
             intx_amps_top,
@@ -730,25 +733,17 @@ def plot_sweep(
             label="Top intersections"
         )
 
-# annotations of intersections
+        # Add intersection information to legend
+        for f_cross, r_cross in top_intx:
 
-    offset_y = 30
-
-    for i, (f_cross, r_cross) in enumerate(top_intx):
-
-        offset_y = offset_y + 10
-
-        plt.annotate(
-            f"{f_cross:.2f} Hz",
-            xy=(f_cross, r_cross),
-            xytext=(5, offset_y),
-            textcoords="offset points",
-            ha="left",
-            va="bottom" if offset_y > 0 else "top",
-        )
-
+            plt.scatter(
+                [],
+                [],
+                color="red",
+                s=20,
+                label=f"{f_cross:.2f} Hz, R = {r_cross:.4e}"
+            )
 # show resonances
-
     plt.scatter(
         fit_0["f0"],
         RES_0,
@@ -767,7 +762,6 @@ def plot_sweep(
     )
 
 # annotation of resonances
-
     plt.annotate(
         f"f = {fit_0['f0']:.2f} Hz\n"
         f"R = {RES_0:.4e}",
@@ -792,7 +786,7 @@ def plot_sweep(
         "Frequency (Hz)", fontsize=14)
 
     plt.ylabel(
-        "Amplitude R (V)", fontsize=14)
+        "Amplitude (V)", fontsize=14)
 
     if timestamp is not None:
 
@@ -812,8 +806,13 @@ def plot_sweep(
 
     plt.tight_layout()
 
-# save plot of sweeping
+    plt.tick_params(
+        axis="both",
+        which="major",
+        labelsize=14
+    )
 
+# save plot of sweeping
     if save_path is not None:
 
         plt.savefig(
@@ -1289,26 +1288,39 @@ def plot_calibration_norm_diff(
         adjustable="box"
     )
 
-    ax.set_xlabel(
-        "Re(ND)"
-    )
+    ax.set_xlabel("Re(ND)", fontsize=14)
 
-    ax.set_ylabel(
-        "Im(ND)"
-    )
+    ax.set_ylabel("Im(ND)", fontsize=14)
 
     ax.set_title(
-        f" norm-diff of calibration - ({calib_timestamp})",
-        
-    )
+        f" ND of calibration - ({calib_timestamp})", fontsize=14)
 
     ax.grid(alpha=0.3)
 
-    plt.colorbar(
-        sc,
-        ax=ax,
-        label="Direction (degrees)"
+    ax = plt.gca()
+
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
+
+    plt.tick_params(
+        axis="both",
+        which="major",
+        labelsize=12
     )
+
+    cbar = plt.colorbar(
+    sc,
+    ax=ax,
+    label="Direction (degrees)"
+    )
+
+    cbar.set_label("Direction (degrees)", fontsize=14)
+    cbar.ax.tick_params(labelsize=12)
+    # plt.colorbar(
+    #     sc,
+    #     ax=ax,
+    #     label="Direction (degrees)"
+    # )
 
     plt.tight_layout()
     if save_path is not None: 
@@ -1890,80 +1902,29 @@ def plot_fres_est(
     # Axes
     # --------------------------------------------------
     ax.set_xlabel(
-        f"Angle (deg)"
+        f"Angle (deg)", fontsize=14
     )
 
     ax.set_ylabel(
-        "Residuals"
+        "Residuals", fontsize=14
     )
-
+    ax.tick_params(
+    axis="both",
+    which="major",
+    labelsize=13
+)
    # title
     est_timestamp = comp_point_loc["AUE_timestamp"][:19].replace("T", " - ")
     ax.set_title(
         f"FRES Residual Estimation of CAL on {calib_timestamp}\n"
-        f"at {est_timestamp} for {pwr_point_loc_src}"
+        f"at {est_timestamp} for {pwr_point_loc_src}",
+        fontsize=14
     )
 
     ax.grid(
         alpha=0.3
     )
 
-   # legend
-    # legend_handles = [ // legned automatically handles available possible results, commented begins 02OCT YZ
-
-    #     Line2D(
-    #         [0], [0],
-    #         color="gray",
-    #         linestyle="-",
-    #         marker=".",
-    #         markersize=6,
-    #         linewidth=1.0,
-    #         label="FRES residual"
-    #     ),
-
-    #     Line2D(
-    #         [0], [0],
-    #         marker="o",
-    #         color="green",
-    #         markerfacecolor="none",
-    #         linestyle="None",
-    #         markersize=8,
-    #         markeredgewidth=1.8,
-    #         label=(
-    #             f"{FRES_3[0]['angle']:+.0f}° - 1st "
-    #             f"- R={FRES_3[0]['residual']:.6f}"
-    #         )
-    #     ),
-
-    #     Line2D(
-    #         [0], [0],
-    #         marker="s",
-    #         color="orange",
-    #         markerfacecolor="none",
-    #         linestyle="None",
-    #         markersize=8,
-    #         markeredgewidth=1.8,
-    #         label=(
-    #             f"{FRES_3[1]['angle']:+.0f}° - 2nd "
-    #             f"- R={FRES_3[1]['residual']:.6f}"
-    #         )
-    #     ),
-
-    #     Line2D(
-    #         [0], [0],
-    #         marker="^",
-    #         color="red",
-    #         markerfacecolor="none",
-    #         linestyle="None",
-    #         markersize=8,
-    #         markeredgewidth=1.8,
-    #         label=(
-    #             f"{FRES_3[2]['angle']:+.0f}° - 3rd "
-    #             f"- R={FRES_3[2]['residual']:.6f}"
-    #         )
-    #     )
-    # ] // legned automatically handles available possible results, commented ends 02OCT YZ
-    # automatically generates legend handles for available possible results, begins 02OCT YZ
     legend_handles = [
     Line2D(
         [0], [0],
@@ -2012,7 +1973,7 @@ def plot_fres_est(
         handles=legend_handles,
         loc="upper left",
         bbox_to_anchor=(0.75, 0.9),
-        fontsize=7,
+        fontsize=12,
         frameon=True
     )
 
